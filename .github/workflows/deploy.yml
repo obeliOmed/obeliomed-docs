@@ -1,0 +1,57 @@
+name: Deploy docs to Cloudflare Pages
+
+on:
+  push:
+    branches:
+      - develop    # auto-deploy latest version on develop push
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to deploy (e.g. v2026). Leave empty for "latest" alias update only.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write  # mike needs to push to gh-pages branch
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # mike needs full history for gh-pages branch
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Configure git for mike
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Deploy with mike
+        run: |
+          VERSION="${{ github.event.inputs.version }}"
+          if [[ -z "$VERSION" ]]; then
+            # On direct develop push: update existing latest alias without new version
+            mike deploy --push --update-aliases v2026 latest
+          else
+            mike deploy --push --update-aliases "$VERSION" latest
+          fi
+
+      - name: Publish to Cloudflare Pages
+        uses: cloudflare/pages-action@v1
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          projectName: obeliomed-docs
+          directory: site
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+          branch: main
