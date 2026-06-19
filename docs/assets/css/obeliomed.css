@@ -1,0 +1,32 @@
+/* obeliOmed docs site — custom theme layer on top of Material */
+/* Reuses --ob-* design tokens from ObelioTheme when available */
+
+:root {
+  --md-primary-fg-color:        #1A56DB;   /* ob-primary */
+  --md-primary-fg-color--light: #3B82F6;
+  --md-primary-fg-color--dark:  #1E40AF;
+  --md-accent-fg-color:         #06B6D4;   /* ob-cyan */
+}
+
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color:        #3B82F6;
+  --md-primary-fg-color--light: #60A5FA;
+  --md-primary-fg-color--dark:  #1A56DB;
+  --md-accent-fg-color:         #22D3EE;
+}
+
+/* Admonition — clinical note style */
+.md-typeset .admonition.clinical,
+.md-typeset details.clinical {
+  border-color: #10B981;
+}
+.md-typeset .clinical > .admonition-title,
+.md-typeset .clinical > summary {
+  background-color: rgba(16, 185, 129, .1);
+}
+.md-typeset .clinical > .admonition-title::before,
+.md-typeset .clinical > summary::before {
+  background-color: #10B981;
+  -webkit-mask-image: var(--md-admonition-icon--tip);
+          mask-image: var(--md-admonition-icon--tip);
+}
